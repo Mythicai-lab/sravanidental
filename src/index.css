@@ -1,0 +1,269 @@
+@import "tailwindcss";
+
+/* =====================================================
+   TRI-COLOR PALETTE — locked system
+   Teal (primary / trust) · Coral (accent / warmth) · Cream (canvas)
+   Ink is only used for text depth on dark sections.
+   ===================================================== */
+@theme {
+  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-display: "Fraunces", ui-serif, Georgia, "Times New Roman", serif;
+
+  /* Tri-color system */
+  --color-cream: #fbf6ec;
+  --color-cream-soft: #f5efe2;
+
+  --color-teal-50: #eef7f6;
+  --color-teal-100: #d8ecea;
+  --color-teal-200: #b1d8d4;
+  --color-teal-300: #7fbcb6;
+  --color-teal-400: #2a9d96;
+  --color-teal-500: #1a7e78;
+  --color-teal-600: #0f5e5a;
+  --color-teal-700: #0a443f;
+
+  --color-coral-50: #fdeee7;
+  --color-coral-100: #f9d9cb;
+  --color-coral-200: #f3b9a4;
+  --color-coral-300: #ec9879;
+  --color-coral-400: #e07758;
+  --color-coral-500: #c7553a;
+
+  /* Ink (text + dark surfaces) */
+  --color-ink: #0a1c20;
+  --color-ink-2: #2a4047;
+  --color-ink-3: #566e74;
+}
+
+/* =====================================================
+   BASE
+   ===================================================== */
+*, *::before, *::after {
+  -webkit-tap-highlight-color: transparent;
+}
+
+html {
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  font-family: var(--font-sans);
+  color: var(--color-ink);
+  background-color: var(--color-cream);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  overflow-x: hidden;
+}
+
+.font-display {
+  font-family: var(--font-display);
+  font-optical-sizing: auto;
+  font-variation-settings: "opsz" 144;
+}
+
+/* Selection */
+::selection { background: var(--color-teal-100); color: var(--color-ink); }
+
+/* =====================================================
+   BACKGROUND CANVAS
+   ===================================================== */
+.bg-grid {
+  background-image:
+    linear-gradient(to right, var(--color-teal-100) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--color-teal-100) 1px, transparent 1px);
+  background-size: 56px 56px;
+  background-position: -1px -1px;
+  -webkit-mask-image: radial-gradient(ellipse 80% 60% at 50% 30%, black 30%, transparent 80%);
+  mask-image: radial-gradient(ellipse 80% 60% at 50% 30%, black 30%, transparent 80%);
+}
+
+.bg-dots {
+  background-image: radial-gradient(var(--color-teal-200) 1px, transparent 1px);
+  background-size: 22px 22px;
+}
+
+/* =====================================================
+   REVEAL ON SCROLL
+   ===================================================== */
+.reveal {
+  opacity: 0;
+  transform: translateY(16px);
+  transition: opacity 0.8s ease, transform 0.8s cubic-bezier(0.2, 0.8, 0.2, 1);
+  will-change: opacity, transform;
+}
+.reveal.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+@media (prefers-reduced-motion: reduce) {
+  .reveal { opacity: 1; transform: none; transition: none; }
+  .floaty, .marquee-track, .pulse-ring::before, .pulse-ring::after { animation: none !important; }
+}
+
+/* =====================================================
+   MOTION
+   ===================================================== */
+@keyframes marquee {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(-50%, 0, 0); }
+}
+.marquee-track {
+  animation: marquee 40s linear infinite;
+  will-change: transform;
+}
+
+@keyframes floaty {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  50% { transform: translate3d(0, -10px, 0); }
+}
+.floaty { animation: floaty 7s ease-in-out infinite; }
+
+@keyframes pulse-ring {
+  0% { transform: scale(0.85); opacity: 0.65; }
+  80%, 100% { transform: scale(1.6); opacity: 0; }
+}
+.pulse-ring { position: relative; }
+.pulse-ring::before,
+.pulse-ring::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+  border: 1.5px solid var(--color-teal-400);
+  animation: pulse-ring 2.6s cubic-bezier(0.2, 0.8, 0.2, 1) infinite;
+  pointer-events: none;
+}
+.pulse-ring::after { animation-delay: 1.3s; }
+
+@keyframes ping-soft {
+  0% { transform: scale(1); opacity: 0.7; }
+  80%, 100% { transform: scale(2.2); opacity: 0; }
+}
+.ping-soft {
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+  background: currentColor;
+  opacity: 0.7;
+  animation: ping-soft 1.8s cubic-bezier(0, 0, 0.2, 1) infinite;
+}
+
+@keyframes draw {
+  from { stroke-dashoffset: var(--len, 1000); }
+  to { stroke-dashoffset: 0; }
+}
+.draw {
+  stroke-dasharray: var(--len, 1000);
+  stroke-dashoffset: var(--len, 1000);
+}
+.reveal.is-visible .draw { animation: draw 1.6s ease forwards; }
+
+/* =====================================================
+   INTERACTIVE STATES
+   ===================================================== */
+.link-underline { position: relative; }
+.link-underline::after {
+  content: "";
+  position: absolute;
+  left: 0; bottom: -2px;
+  height: 1px; width: 100%;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: right;
+  transition: transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.link-underline:hover::after {
+  transform: scaleX(1);
+  transform-origin: left;
+}
+
+/* Soft card hover lift */
+.lift {
+  transition: transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1),
+              box-shadow 0.5s cubic-bezier(0.2, 0.8, 0.2, 1),
+              border-color 0.5s ease;
+}
+.lift:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 18px 40px -20px rgba(15, 94, 90, 0.25);
+}
+
+/* Magnetic-ish button press */
+.press:active { transform: scale(0.97); }
+
+/* =====================================================
+   FORM CONTROLS
+   ===================================================== */
+input, textarea, select {
+  font: inherit;
+  color: inherit;
+}
+input:focus-visible, textarea:focus-visible, select:focus-visible {
+  outline: none;
+}
+
+/* Custom radio chip */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.6rem 0.9rem;
+  border: 1px solid var(--color-teal-100);
+  border-radius: 0.75rem;
+  background: white;
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: var(--color-ink-2);
+  cursor: pointer;
+  transition: all 0.25s ease;
+  user-select: none;
+}
+.chip:hover { border-color: var(--color-teal-300); }
+.chip input { position: absolute; opacity: 0; pointer-events: none; }
+.chip:has(input:checked) {
+  border-color: var(--color-teal-500);
+  background: var(--color-teal-50);
+  color: var(--color-teal-600);
+}
+
+/* =====================================================
+   SCROLLBAR
+   ===================================================== */
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: var(--color-cream); }
+::-webkit-scrollbar-thumb {
+  background: var(--color-teal-200);
+  border-radius: 8px;
+  border: 2px solid var(--color-cream);
+}
+::-webkit-scrollbar-thumb:hover { background: var(--color-teal-400); }
+
+/* =====================================================
+   WHATSAPP FAB — gentle breathing
+   ===================================================== */
+@keyframes wa-breathe {
+  0%, 100% { box-shadow: 0 10px 30px -8px rgba(15, 94, 90, 0.4), 0 0 0 0 rgba(42, 157, 150, 0.4); }
+  50% { box-shadow: 0 14px 36px -8px rgba(15, 94, 90, 0.5), 0 0 0 12px rgba(42, 157, 150, 0); }
+}
+.wa-fab { animation: wa-breathe 2.6s ease-in-out infinite; }
+
+@keyframes wa-ping {
+  0% { transform: scale(1); opacity: 0.55; }
+  80%, 100% { transform: scale(1.8); opacity: 0; }
+}
+.wa-ping {
+  position: absolute; inset: 0;
+  border-radius: 9999px;
+  background: var(--color-teal-400);
+  animation: wa-ping 2s cubic-bezier(0, 0, 0.2, 1) infinite;
+}
+
+/* =====================================================
+   RESPONSIVE UTILITIES
+   ===================================================== */
+@media (max-width: 640px) {
+  .bg-grid { background-size: 40px 40px; }
+}
